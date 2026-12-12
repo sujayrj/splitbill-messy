@@ -1,15 +1,25 @@
-def to_float(value):
-    if isinstance(value, str):
-        value = value.strip().replace("Rs", "").replace("₹", "")
-    return float(value)
+"""Rupee-string parsing and rendering, in integer paise.
+
+Every amount that crosses this service is a string like "100.00" — exactly
+two decimal places, no currency mark, no sign. Parsing turns it into integer
+paise; rendering turns paise back into that same shape. Nothing here floats.
+"""
+
+import re
+
+from app.exceptions import SplitBillError
+
+_AMOUNT_RE = re.compile(r"^\d+\.\d{2}$")
 
 
-def round_rupees(value):
-    return round(to_float(value), 2)
+def to_paise(value) -> int:
+    """Parse "100.00" into 10000. Anything else is a 400."""
+    if not isinstance(value, str) or not _AMOUNT_RE.match(value):
+        raise SplitBillError("amount must look like 100.00")
+    rupees, paise = value.split(".")
+    return int(rupees) * 100 + int(paise)
 
 
-def as_money(value):
-    # Sometimes a string, sometimes a float. Callers guess.
-    if isinstance(value, str):
-        return f"{round_rupees(value):.2f}"
-    return round(value, 2)
+def money(paise: int) -> str:
+    """Render 10000 as "100.00"."""
+    return f"{paise // 100}.{paise % 100:02d}"

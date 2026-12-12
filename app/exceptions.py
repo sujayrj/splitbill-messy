@@ -1,14 +1,22 @@
-from functools import wraps
+"""Errors that carry the HTTP status the contract promises.
 
-from fastapi.responses import JSONResponse
+The spec fixes the statuses: a missing group is 404, and a bad amount, an
+unknown person, or an empty name is 400 or 422, never 500. Raising these from
+anywhere in the app keeps that promise without a swallowing decorator.
+"""
 
 
-def swallow(fn):
-    @wraps(fn)
-    def inner(*args, **kwargs):
-        try:
-            return fn(*args, **kwargs)
-        except Exception:
-            return JSONResponse(status_code=500, content={"detail": "something broke"})
+class SplitBillError(Exception):
+    """A request the contract says to refuse. Defaults to 400."""
 
-    return inner
+    status_code = 400
+
+    def __init__(self, detail: str = "invalid request"):
+        super().__init__(detail)
+        self.detail = detail
+
+
+class NotFound(SplitBillError):
+    """A group the contract says is missing."""
+
+    status_code = 404
