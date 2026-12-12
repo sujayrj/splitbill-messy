@@ -25,8 +25,6 @@ def _clean_participants(chosen, members):
 
 
 def _clean_expense(payload, members):
-    if not isinstance(payload, dict):
-        raise SplitBillError("body must be a JSON object")
     payer = payload.get("payer")
     if not isinstance(payer, str) or not payer.strip():
         raise SplitBillError("payer must be a non-empty string")

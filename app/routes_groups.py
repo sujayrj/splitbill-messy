@@ -20,8 +20,6 @@ def _clean_participants(people):
 
 
 def _clean_payload(payload):
-    if not isinstance(payload, dict):
-        raise SplitBillError("body must be a JSON object")
     name = payload.get("name")
     if not isinstance(name, str) or not name.strip():
         raise SplitBillError("name must be a non-empty string")
